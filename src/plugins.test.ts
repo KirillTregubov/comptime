@@ -174,15 +174,32 @@ describe("plugin adapters", () => {
       },
     });
     evaluator = new ModuleRunnerEvaluator({ core, cwd: root });
+    let context = {
+      resolve: async (source: string) => (source === "./article" ? dependency : null),
+    };
+    let attachHost = () => {
+      evaluator?.setHost({
+        resolve: async (id) => {
+          if (id === dependency) return { id, external: false };
+          return null;
+        },
+        load: async (id) => (id === dependency ? readFileSync(id, "utf8") : null),
+      });
+    };
+    attachHost();
 
     try {
-      let first = await core.transform(source, entry);
+      let first = await core.transform(source, entry, context);
       expect(first?.code).toContain('export let html = "one";');
 
       writeDynamicDependencyFixture(root, "two");
       core.invalidate(dependency);
+      await evaluator.dispose();
 
-      let second = await core.transform(source, entry);
+      evaluator = new ModuleRunnerEvaluator({ core, cwd: root });
+      attachHost();
+
+      let second = await core.transform(source, entry, context);
       expect(second?.code).toContain('export let html = "two";');
       expect(second?.code).not.toContain('export let html = "one";');
     } finally {
