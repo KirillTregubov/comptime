@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+
 import { comptime } from "./runtime";
 
 describe("runtime stub", () => {

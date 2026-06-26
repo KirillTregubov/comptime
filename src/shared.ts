@@ -1,6 +1,7 @@
-import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { dirname, extname, isAbsolute, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
 import { uneval } from "devalue";
 import MagicString, { type SourceMap } from "magic-string";
 import { parseSync } from "rolldown/utils";
@@ -104,6 +105,13 @@ export function includeEvaluationCauseStack(error: unknown): void {
   if (isRecord(error)) {
     EVALUATION_CAUSE_STACKS.add(error);
   }
+}
+
+export function readDefaultExport(module: unknown): unknown {
+  if (!isRecord(module) || !("default" in module)) {
+    throw new Error("comptime virtual module did not export a default value");
+  }
+  return module.default;
 }
 
 type AstNode = {

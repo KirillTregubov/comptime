@@ -7,6 +7,8 @@ import { transform } from "rolldown/utils";
 import { moduleRunnerTransform } from "rolldown/experimental";
 import { ESModulesEvaluator, ModuleRunner } from "vite/module-runner";
 
+import { readDefaultExport } from "./shared";
+
 import type { ComptimeCore, Evaluator } from "./shared";
 import type { EvaluatedModuleNode } from "vite/module-runner";
 
@@ -221,13 +223,6 @@ export class ModuleRunnerEvaluator implements Evaluator {
     let candidate = isAbsolute(id) ? id : resolve(base, id);
     return resolveExistingPath(candidate);
   }
-}
-
-export function readDefaultExport(module: unknown): unknown {
-  if (!isRecord(module) || !("default" in module)) {
-    throw new Error("comptime virtual module did not export a default value");
-  }
-  return module.default;
 }
 
 async function transformForModuleRunner(id: string, source: string, cwd: string): Promise<string> {

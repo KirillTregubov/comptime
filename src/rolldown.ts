@@ -1,13 +1,14 @@
-import { createCore } from "./shared";
-import { ModuleRunnerEvaluator } from "./evaluator";
-
 import type { Plugin } from "rolldown";
+
+import { RolldownEvaluator } from "./rolldown-evaluator";
+import { createCore } from "./shared";
+
 import type { Options, Evaluator } from "./shared";
 
 export type { Serializer } from "./shared";
 
 export function comptime(options?: Options): Plugin {
-  let evaluator: ModuleRunnerEvaluator | undefined;
+  let evaluator: RolldownEvaluator | undefined;
   let core = createCore({ getEvaluator, options });
 
   function getEvaluator(): Evaluator {
@@ -17,8 +18,8 @@ export function comptime(options?: Options): Plugin {
 
   return {
     name: "comptime",
-    buildStart() {
-      evaluator = new ModuleRunnerEvaluator({ core });
+    buildStart(inputOptions) {
+      evaluator = new RolldownEvaluator({ core, cwd: inputOptions.cwd });
     },
     resolveId(id) {
       return core.resolveId(id);
