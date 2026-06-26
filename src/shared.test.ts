@@ -1,4 +1,6 @@
 import { describe, expect, test } from "bun:test";
+import { resolve } from "node:path";
+
 import { ComptimeTransformError, createCore, includeEvaluationCauseStack } from "./shared";
 import type { ComptimeCore, Options, Evaluator, Serializer } from "./shared";
 
@@ -93,7 +95,9 @@ describe("shared transform core", () => {
       "/project/src/app.ts",
     );
 
-    expect(bodies[0]).toContain('import { fib } from "/project/src/math";');
+    expect(bodies[0]).toContain(
+      `import { fib } from ${JSON.stringify(resolve("/project/src/math"))};`,
+    );
     expect(bodies[0]).not.toContain("unused");
   });
 

@@ -98,7 +98,7 @@ describe("plugin adapters", () => {
       expect(first?.code).toContain("let value = 144;");
 
       writeVariableFixture(root, 10);
-      server.moduleGraph.onFileChange(entry);
+      await invalidateViteFile(server, entry);
 
       let second = await server.transformRequest("/src/app.ts");
       expect(second?.code).toContain("let input = 10;");
@@ -149,8 +149,7 @@ describe("plugin adapters", () => {
       expect(first?.code).toContain('let html = "one";');
 
       writeDynamicDependencyFixture(root, "two");
-      await server.pluginContainer.watchChange(dependency, { event: "update" });
-      server.moduleGraph.onFileChange(dependency);
+      await invalidateViteFile(server, dependency);
 
       let second = await server.transformRequest("/src/app.ts");
       expect(second?.code).toContain('let html = "two";');
@@ -661,6 +660,18 @@ function collectCode(value: unknown): string {
       return chunk.code;
     })
     .join("\n");
+}
+
+async function invalidateViteFile(
+  server: Awaited<ReturnType<typeof createServer>>,
+  file: string,
+): Promise<void> {
+  await server.pluginContainer.watchChange(file, { event: "update" });
+  server.moduleGraph.onFileChange(file);
+  for (let environment of Object.values(server.environments)) {
+    environment.moduleGraph.onFileChange(file);
+    environment.moduleGraph.invalidateAll();
+  }
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
